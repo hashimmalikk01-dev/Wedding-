@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Wedding Invitation — Malik Family</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Great+Vibes&family=Nunito:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 300;
+  background: #f5f0e6;
+  color: #2d2d2d;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* skip link */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  width: auto;
+  height: auto;
+  padding: 0.5rem 0.75rem;
+  background: var(--sage-dark);
+  color: var(--ivory);
+  z-index: 99999;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+/* ===== DESIGN TOKENS ===== */
+:root {
+  --ivory:        #faf6ee;
+  --ivory-warm:   #f5f0e6;
+  --ivory-deep:   #ede5d0;
+  --sage:         #6b7c5e;
+  --sage-light:   #8fa07e;
+  --sage-dark:    #475240;
+  --sage-faint:   #e8eed8;
+  --gold:         #b8943f;
+  --gold-light:   #d4ac5a;
+  --gold-pale:    #f2e4c0;
+  --gold-muted:   #c9a87a;
+  --text-dark:    #2a2a1e;
+  --text-mid:     #4a4a3a;
+  --text-soft:    #7a7a6a;
+  --border-gold:  rgba(184,148,63,0.35);
+  --border-sage:  rgba(107,124,94,0.3);
+}
+
+/* ===== LOADING SCREEN ===== */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--sage-dark);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.5rem;
+  transition: opacity 0.9s ease, visibility 0.9s ease;
+}
+#loader.out { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-crescent {
+  font-size: 2.5rem;
+  color: var(--gold-light);
+  animation: spinFloat 2s ease-in-out infinite alternate;
+}
+@keyframes spinFloat {
+  0%   { transform: translateY(-6px) rotate(-10deg); opacity: 0.7; }
+  100% { transform: translateY(6px)  rotate(10deg);  opacity: 1; }
+}
+.loader-title {
+  font-family: 'Great Vibes', cursive;
+  font-size: 2.8rem;
+  color: var(--ivory);
+  letter-spacing: 0.02em;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.4s forwards;
+}
+.loader-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold-pale);
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.9s forwards;
+}
+.loader-bar {
+  width: 180px; height: 1px;
+  background: rgba(255,255,255,0.15);
+  position: relative; overflow: hidden;
+  opacity: 0; animation: fadeUp 0.8s ease 1s forwards;
+}
+.loader-bar::after {
+  content: '';
+  position: absolute; left: -100%; top: 0;
+  width: 100%; height: 100%;
+  background: var(--gold-light);
+  animation: barFill 1.4s ease 1.2s forwards;
+}
+@keyframes barFill { 0% { left: -100%; } 100% { left: 0; } }
+
+/* ===== OUTER SHELL ===== */
+.app-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 15% 0%,   rgba(143,160,126,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 100%, rgba(184,148,63,0.12)  0%, transparent 55%),
+    var(--ivory-warm);
+  position: relative;
+}
+
+/* ===== SVG BOTANICAL CORNERS ===== */
+.botanical-corner {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.22;
+  z-index: 10;
+}
+.botanical-corner svg { display: block; }
+
+/* ===== PAGES WRAPPER ===== */
+.pages-wrap {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* ===== SINGLE PAGE (FIXED CSS) ===== */
+.page {
+  display: none; /* डिफ़ॉल्ट रूप से छुपा रहेगा */
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 3rem 1.25rem 7rem;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.page.active {
+  display: flex; /* सिर्फ एक्टिव पेज दिखेगा */
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== CARD ===== */
+.card {
+  width: 100%;
+  max-width: 560px;
+  background: var(--ivory);
+  border: 1px solid var(--border-gold);
+  box-shadow:
+    0 2px 8px rgba(184,148,63,0.08),
+    0 12px 40px rgba(71,82,64,0.10),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+  position: relative;
+  overflow: visible;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--border-gold);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card-inner { position: relative; z-index: 1; }
+
+/* ===== MUGHAL ARCH ===== */
+.arch-band {
+  background: linear-gradient(175deg, var(--sage-dark) 0%, var(--sage) 60%, #7a9068 100%);
+  text-align: center;
+  padding: 2.8rem 2.5rem 2.2rem;
+  position: relative;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%);
+}
+.arch-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(255,255,255,0.06)'/%3E%3C/svg%3E") repeat;
+  pointer-events: none;
+}
+
+/* Lanterns */
+.lanterns-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 0.5rem;
+  margin-bottom: 1rem;
+}
+.lantern-svg {
+  animation: swingLantern 3.5s ease-in-out infinite;
+  transform-origin: top center;
+}
+.lantern-svg:nth-child(2) { animation-delay: 0.6s; }
+.lantern-svg:nth-child(3) { animation-delay: 1.2s; }
+@keyframes swingLantern {
+  0%, 100% { transform: rotate(-9deg); }
+  50%       { transform: rotate(9deg); }
+}
+
+.arch-arabic {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  color: var(--gold-pale);
+  letter-spacing: 0.12em;
+  margin-bottom: 0.8rem;
+  opacity: 0.9;
+}
+.arch-grace {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: rgba(250,246,238,0.85); /* slightly stronger for contrast */
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.9;
+}
+.arch-grace strong {
+  color: var(--gold-pale);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.arch-honor {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.8rem;
+  color: rgba(250,246,238,0.75);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 2;
+  margin-top: 0.7rem;
+}
+.arch-honor em {
+  font-style: italic;
+  color: var(--gold-pale);
+  font-size: 0.88rem;
+}
+
+/* ===== STARS ROW ===== */
+.stars-row {
+  display: flex; justify-content: center; gap: 0.8rem;
+  padding: 1.2rem 0 0.4rem;
+}
+.star { color: var(--gold); font-size: 0.6rem; opacity: 0.7; }
+
+/* ===== COUPLE BLOCK ===== */
+.couple-block {
+  padding: 0.8rem 2.5rem 0;
+  text-align: center;
+}
+@media (max-width: 420px) {
+  .couple-block { padding: 0.8rem 1.5rem 0; }
+}
+
+.person-name {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(2.6rem, 8vw, 3.6rem);
+  color: var(--sage-dark);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+.person-detail {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(0.82rem, 2.2vw, 0.92rem);
+  font-weight: 500;
+  color: var(--text-mid);
+  margin-top: 0.1rem;
+  line-height: 1.7;
+}
+.person-address {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(0.75rem, 1.9vw, 0.82rem);
+  color: var(--text-soft);
+  line-height: 1.7;
+}
+
+/* ===== INITIALS / HEART ROW ===== */
+.weds-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  margin: 1.5rem 0 0.5rem;
+}
+.initial-badge {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  background: var(--sage-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem; font-weight: 600;
+  color: var(--ivory);
+  box-shadow: 0 4px 14px rgba(71,82,64,0.3);
+  animation: heartPulse 3s ease-in-out infinite;
+}
+.initial-badge:nth-child(3) { animation-delay: 0.4s; }
+@keyframes heartPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 14px rgba(71,82,64,0.3); }
+  50%       { transform: scale(1.07); box-shadow: 0 6px 20px rgba(71,82,64,0.4); }
+}
+.weds-heart {
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+}
+.heart-icon {
+  color: var(--sage);
+  font-size: 1.3rem;
+  animation: heartPulse 3s ease-in-out infinite;
+}
+.weds-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--sage);
+  font-weight: 500;
+}
+
+/* ===== GOLD ORNAMENT DIVIDER ===== */
+.gold-divider {
+  display: flex; align-items: center; gap: 0.7rem;
+  margin: 1.4rem 2.5rem;
+}
+.gold-divider::before, .gold-divider::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-muted), transparent);
+}
+.divider-ornament { color: var(--gold); font-size: 0.75rem; opacity: 0.8; flex-shrink: 0; }
+
+/* ===== EVENT BLOCK ===== */
+.event-block {
+  padding: 0 2.5rem 0;
+  text-align: center;
+}
+@media (max-width: 420px) { .event-block { padding: 0 1.5rem 0; } }
+
+.event-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 3vw, 1.15rem);
+  font-weight: 600;
+  color: var(--sage-dark);
+  letter-spacing: 0.06em;
+  margin-bottom: 0.2rem;
+}
+.event-date {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(0.88rem, 2.5vw, 1rem);
+  font-weight: 600;
+  color: var(--text-dark);
+  letter-spacing: 0.05em;
+  margin-bottom: 1.2rem;
+}
+
+/* Timeline */
+.timeline {
+  max-width: 300px; margin: 0 auto 1.3rem;
+  display: flex; flex-direction: column; gap: 0;
+}
+.tl-row {
+  display: flex; align-items: center;
+  padding: 0.38rem 0;
+  border-bottom: 1px dashed rgba(107,124,94,0.22);
+  opacity: 0;
+  animation: fadeRight 0.5s ease forwards;
+}
+.tl-row:last-child { border-bottom: none; }
+.tl-row:nth-child(1) { animation-delay: 0.1s; }
+.tl-row:nth-child(2) { animation-delay: 0.25s; }
+.tl-row:nth-child(3) { animation-delay: 0.4s; }
+.tl-row:nth-child(4) { animation-delay: 0.55s; }
+@keyframes fadeRight {
+  0%   { opacity: 0; transform: translateX(-12px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.tl-event {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.9rem; color: var(--text-mid); white-space: nowrap;
+}
+.tl-dots { flex: 1; border-bottom: 1px dashed rgba(107,124,94,0.22); margin: 0 0.5rem; }
+.tl-time {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.9rem; font-weight: 600;
+  color: var(--sage-dark); white-space: nowrap;
+}
+
+.venue-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(0.9rem, 2.5vw, 1rem);
+  font-weight: 600;
+  color: var(--sage-dark);
+  line-height: 1.8;
+  margin-bottom: 0.7rem;
+}
+.venue-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.84rem; color: var(--text-soft); font-weight: 400;
+}
+
+/* Map button */
+.map-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 1.8rem;
+  border: 1.5px solid var(--sage);
+  color: var(--sage-dark);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+  text-decoration: none;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 0.3rem;
+}
+.map-btn:hover {
+  background: var(--sage-dark); color: var(--ivory);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(71,82,64,0.25);
+}
+
+/* ===== FOOTER BAND ===== */
+.footer-band {
+  background: var(--sage-faint);
+  border-top: 1px solid var(--border-sage);
+  padding: 1.5rem 2.5rem 1.8rem;
+  margin-top: 1.5rem;
+}
+@media (max-width: 420px) { .footer-band { padding: 1.5rem 1.5rem 1.8rem; } }
+
+.footer-cols {
+  display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center;
+}
+.footer-col {
+  flex: 1; min-width: 140px; max-width: 220px;
+}
+.footer-label {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--sage);
+  margin-bottom: 0.5rem;
+}
+.footer-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.88rem;
+  color: var(--text-mid);
+  line-height: 1.85;
+}
+.footer-text strong {
+  font-weight: 600; color: var(--text-dark);
+}
+
+/* ===== NAVIGATION ===== */
+.nav-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 200;
+  background: rgba(250,246,238,0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-gold);
+  padding: 0.9rem 1.5rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 -4px 20px rgba(71,82,64,0.08);
+}
+
+.nav-btn {
+  display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.55rem 1.2rem;
+  border: 1px solid var(--border-gold);
+  background: transparent;
+  color: var(--sage-dark);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 100px; justify-content: center;
+}
+.nav-btn:hover:not(:disabled) {
+  background: var(--sage-dark); color: var(--ivory);
+  border-color: var(--sage-dark);
+}
+.nav-btn:disabled { opacity: 0.25; cursor: default; }
+.nav-btn:focus { outline: 3px solid rgba(71,82,64,0.18); outline-offset: 2px; }
+
+.dots-row { display: flex; gap: 0.55rem; align-items: center; }
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--border-sage);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none; padding: 0;
+}
+.dot.active {
+  background: var(--sage-dark);
+  transform: scale(1.35);
+}
+.dot:focus { outline: 2px solid var(--sage-dark); outline-offset: 3px; }
+
+/* ===== PAGE LABEL ===== */
+.page-label {
+  text-align: center;
+  margin-bottom: 1.6rem;
+}
+.page-label-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold-muted);
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.page-label-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(0.85rem, 2.5vw, 1rem);
+  font-weight: 500;
+  color: var(--sage-dark);
+  letter-spacing: 0.08em;
+}
+
+/* ===== FADE UTILS ===== */
+@keyframes fadeUp {
+  0%   { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.fade-up { opacity: 0; animation: fadeUp 0.7s ease forwards; }
+
+/* ===== WALIMA NAMES ===== */
+.walima-couple {
+  text-align: center;
+  padding: 1.2rem 2.5rem 0;
+}
+.walima-names {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(2rem, 7vw, 3rem);
+  color: var(--sage-dark);
+  line-height: 1.35;
+}
+.walima-names span {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  color: var(--gold-muted);
+  vertical-align: middle;
+  padding: 0 0.4rem;
+  font-style: italic;
+}
+
+/* ===== RESPONSIVE TWEAKS ===== */
+@media (min-width: 600px) {
+  .page { padding: 3.5rem 2rem 7rem; }
+}
+@media (min-width: 900px) {
+  .page { padding: 4rem 2rem 7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="loader-crescent" aria-hidden="true">☽</div>
+  <div class="loader-title">Malik Family</div>
+  <div class="loader-sub">Wedding Invitation · 2026</div>
+  <div class="loader-bar" aria-hidden="true"></div>
+</div>
+
+<div class="app-shell">
+
+  <svg class="botanical-corner" style="top:0;left:0;width:180px;height:180px;" aria-hidden="true" focusable="false" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 160 Q 10 80, 80 20" stroke="#6b7c5e" stroke-width="1.2" fill="none"/>
+    <path d="M20 160 Q 30 100, 90 55" stroke="#6b7c5e" stroke-width="0.8" fill="none" opacity="0.6"/>
+    <circle cx="80" cy="20" r="4" fill="#6b7c5e"/>
+    <circle cx="90" cy="55" r="3" fill="#6b7c5e" opacity="0.7"/>
+    <ellipse cx="50" cy="95" rx="12" ry="7" fill="#6b7c5e" opacity="0.5" transform="rotate(-35 50 95)"/>
+    <ellipse cx="65" cy="70" rx="10" ry="6" fill="#8fa07e" opacity="0.5" transform="rotate(-55 65 70)"/>
+    <ellipse cx="35" cy="120" rx="9" ry="5" fill="#6b7c5e" opacity="0.4" transform="rotate(-15 35 120)"/>
+    <path d="M82 20 Q88 14, 95 18" stroke="#b8943f" stroke-width="0.7" fill="none" opacity="0.6"/>
+    <path d="M92 55 Q98 49, 105 53" stroke="#b8943f" stroke-width="0.6" fill="none" opacity="0.5"/>
+  </svg>
+  <svg class="botanical-corner" style="top:0;right:0;width:180px;height:180px;transform:scaleX(-1);" aria-hidden="true" focusable="false" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 160 Q 10 80, 80 20" stroke="#6b7c5e" stroke-width="1.2" fill="none"/>
+    <path d="M20 160 Q 30 100, 90 55" stroke="#6b7c5e" stroke-width="0.8" fill="none" opacity="0.6"/>
+    <circle cx="80" cy="20" r="4" fill="#6b7c5e"/>
+    <ellipse cx="50" cy="95" rx="12" ry="7" fill="#6b7c5e" opacity="0.5" transform="rotate(-35 50 95)"/>
+    <ellipse cx="65" cy="70" rx="10" ry="6" fill="#8fa07e" opacity="0.5" transform="rotate(-55 65 70)"/>
+    <ellipse cx="35" cy="120" rx="9" ry="5" fill="#6b7c5e" opacity="0.4" transform="rotate(-15 35 120)"/>
+  </svg>
+
+  <main id="main" class="pages-wrap" role="main" aria-labelledby="invitation-heading">
+
+    <section class="page active" id="page-1" aria-labelledby="page1-title" role="region">
+      <header class="page-label" id="page1-title">
+        <span class="page-label-num">Page 1 of 3</span>
+        <h2 class="page-label-title">Nikah Ceremony · <time datetime="2026-06-16">16 June 2026</time></h2>
+      </header>
+
+      <article class="card" aria-describedby="page1-desc">
+        <div class="card-inner">
+          <div class="arch-band" aria-hidden="false">
+            <div class="lanterns-row" aria-hidden="true">
+              <svg class="lantern-svg" width="28" height="48" viewBox="0 0 28 48" fill="none" aria-hidden="true" focusable="false">
+                <line x1="14" y1="0" x2="14" y2="8" stroke="#f2e4c0" stroke-width="1.2"/>
+                <rect x="6" y="8" width="16" height="24" rx="8" fill="#c9a84c" opacity="0.85"/>
+                <rect x="10" y="8" width="8" height="24" rx="4" fill="#f2e4c0" opacity="0.3"/>
+                <rect x="8" y="32" width="12" height="4" rx="2" fill="#b8943f" opacity="0.8"/>
+              </svg>
+              <svg class="lantern-svg" width="22" height="40" viewBox="0 0 22 40" fill="none" aria-hidden="true" focusable="false">
+                <line x1="11" y1="0" x2="11" y2="6" stroke="#f2e4c0" stroke-width="1"/>
+                <rect x="4" y="6" width="14" height="20" rx="7" fill="#c9a84c" opacity="0.75"/>
+              </svg>
+              <svg class="lantern-svg" width="28" height="48" viewBox="0 0 28 48" fill="none" aria-hidden="true" focusable="false">
+                <line x1="14" y1="0" x2="14" y2="8" stroke="#f2e4c0" stroke-width="1.2"/>
+                <rect x="6" y="8" width="16" height="24" rx="8" fill="#c9a84c" opacity="0.85"/>
+              </svg>
+            </div>
+            <div class="arch-arabic" lang="ar">☽   بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ   ☽</div>
+            <div class="arch-grace">By the grace of Almighty<br><strong>Haji Mohd Yamin (Shahjhapur Wale)</strong></div>
+            <div class="arch-honor">We request the honor of your gracious presence<br>at the wedding celebration of their<br><em>Grand Son</em></div>
+          </div>
+
+          <div class="stars-row" aria-hidden="true"><span class="star">✦</span><span class="star">✦</span><span class="star">✦</span></div>
+
+          <div class="couple-block">
+            <div class="person-name">Shahnawaz Malik</div>
+            <div class="person-detail">(S/o. Mrs. & Mr. Ayub Malik)</div>
+            <address class="person-address">D-54, Gali No. 5, Chaman Park, Delhi-110094</address>
+          </div>
+
+          <div class="weds-row" aria-hidden="false">
+            <div class="initial-badge" aria-hidden="false">S</div>
+            <div class="weds-heart" aria-hidden="false"><span class="heart-icon" aria-hidden="true">♥</span><span class="weds-text">Weds</span></div>
+            <div class="initial-badge" aria-hidden="false">F</div>
+          </div>
+
+          <div class="couple-block" style="padding-top:0.3rem;">
+            <div class="person-name">Fiza Malik</div>
+            <div class="person-detail">(D/o. Mrs. & Mr. Riyazuddin Malik (Raju))</div>
+            <div class="person-detail" style="font-size:0.82rem;color:var(--text-soft);">(Madpur Wale)</div>
+            <address class="person-address">Gali No. 10, Mustafabad, Delhi-110094</address>
+          </div>
+
+          <div class="gold-divider" aria-hidden="true"><span class="divider-ornament">❧</span></div>
+
+          <div id="page1-desc" class="event-block">
+            <div class="event-date"><time datetime="2026-06-16">Tuesday, 16 June 2026</time></div>
+            <div class="timeline" aria-hidden="false">
+              <div class="tl-row"><span class="tl-event">Dept. Barat</span><span class="tl-dots"></span><span class="tl-time"><time datetime="2026-06-16T18:00">6:00 PM</time></span></div>
+              <div class="tl-row"><span class="tl-event">Dinner</span><span class="tl-dots"></span><span class="tl-time"><time datetime="2026-06-16T20:00">8:00 PM</time></span></div>
+              <div class="tl-row"><span class="tl-event">Nikah</span><span class="tl-dots"></span><span class="tl-time"><time datetime="2026-06-16T21:00">9:00 PM</time></span></div>
+              <div class="tl-row"><span class="tl-event">Rukhsati</span><span class="tl-dots"></span><span class="tl-time"><time datetime="2026-06-16T22:00">10:00 PM</time></span></div>
+            </div>
+            <div class="venue-text">Baghecha Farm House<br><span class="venue-sub">G.T Karnal Road, Delhi</span></div>
+            <a class="map-btn" href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
+
+          <div class="footer-band">
+            <div class="footer-cols">
+              <div class="footer-col">
+                <div class="footer-label">Bicholiya</div>
+                <div class="footer-text">Haji Afzal Pardhan<br>Shahnawaz (Bhrampur)<br>Haji Waseem (Kanster Wale)</div>
+              </div>
+              <div class="footer-col">
+                <div class="footer-label">RSVP — Ayub Malik</div>
+                <div class="footer-text"><strong><a href="tel:+918991620612">9891620612</a></strong><br><strong><a href="tel:+919311620612">9311620612</a></strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="page" id="page-2" aria-labelledby="page2-title" role="region">
+      <header class="page-label" id="page2-title">
+        <span class="page-label-num">Page 2 of 3</span>
+        <h2 class="page-label-title">Dawat-e-Walima · <time datetime="2026-06-18">18 June 2026</time></h2>
+      </header>
+
+      <article class="card">
+        <div class="card-inner">
+          <div class="arch-band">
+            <div class="lanterns-row" aria-hidden="true">
+              <svg class="lantern-svg" width="28" height="48" viewBox="0 0 28 48" fill="none" aria-hidden="true" focusable="false"><rect x="6" y="8" width="16" height="24" rx="8" fill="#c9a84c" opacity="0.85"/></svg>
+              <svg class="lantern-svg" width="22" height="40" viewBox="0 0 22 40" fill="none" aria-hidden="true" focusable="false"><rect x="4" y="6" width="14" height="20" rx="7" fill="#c9a84c" opacity="0.75"/></svg>
+              <svg class="lantern-svg" width="28" height="48" viewBox="0 0 28 48" fill="none" aria-hidden="true" focusable="false"><rect x="6" y="8" width="16" height="24" rx="8" fill="#c9a84c" opacity="0.85"/></svg>
+            </div>
+            <div class="arch-arabic" lang="ar">☽   بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ   ☽</div>
+            <div class="arch-grace">By the grace of Almighty<br><strong>Haji Mohd Yamin (Shahjhapur Wale)</strong></div>
+            <div class="arch-honor">We request the honor of your gracious presence<br>at the Grand Walima & Reception of</div>
+          </div>
+
+          <div class="stars-row" aria-hidden="true"><span class="star">✦</span><span class="star">✦</span><span class="star">✦</span></div>
+
+          <div class="walima-couple">
+            <div class="walima-names">Shahnawaz Malik<br><span>&</span><br>Fiza Malik</div>
+          </div>
+
+          <div class="gold-divider" aria-hidden="true"><span class="divider-ornament">❧</span></div>
+
+          <div class="event-block">
+            <div class="event-title">Dawat-e-Walima & Reception</div>
+            <div class="event-date"><time datetime="2026-06-18">Thursday, 18 June 2026</time></div>
+            <div class="timeline">
+              <div class="tl-row"><span class="tl-event">Arrival of Guests</span><span class="tl-dots"></span><span class="tl-time"><time datetime="2026-06-18T18:00">6:00 PM</time></span></div>
+              <div class="tl-row"><span class="tl-event">Dinner</span><span class="tl-dots"></span><span class="tl-time"><time datetime="2026-06-18T20:00">8:00 PM</time></span></div>
+            </div>
+            <div class="venue-text">Baghecha Farm House<br><span class="venue-sub">G.T Karnal Road, Delhi</span></div>
+            <a class="map-btn" href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
+
+          <div class="footer-band">
+            <div class="footer-cols">
+              <div class="footer-col">
+                <div class="footer-label">RSVP</div>
+                <div class="footer-text">Mohd Yakub: <strong><a href="tel:+919868942698">9868942698</a></strong><br>Hashim Malik: <strong><a href="tel:+919990162882">9990162882</a></strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="page" id="page-3" aria-labelledby="page3-title" role="region">
+      <header class="page-label" id="page3-title">
+        <span class="page-label-num">Page 3 of 3</span>
+        <h2 class="page-label-title">Dawat-e-Walima & Rukhsati · <time datetime="2026-06-18">18 June 2026</time></h2>
+      </header>
+
+      <article class="card">
+        <div class="card-inner">
+          <div class="arch-band">
+            <div class="lanterns-row" aria-hidden="true">
+              <svg class="lantern-svg" width="28" height="48" viewBox="0 0 28 48" fill="none" aria-hidden="true" focusable="false"><rect x="6" y="8" width="16" height="24" rx="8" fill="#c9a84c" opacity="0.85"/></svg>
+              <svg class="lantern-svg" width="22" height="40" viewBox="0 0 22 40" fill="none" aria-hidden="true" focusable="false"><rect x="4" y="6" width="14" height="20" rx="7" fill="#c9a84c" opacity="0.75"/></svg>
+              <svg class="lantern-svg" width="28" height="48" viewBox="0 0 28 48" fill="none" aria-hidden="true" focusable="false"><rect x="6" y="8" width="16" height="24" rx="8" fill="#c9a84c" opacity="0.85"/></svg>
+            </div>
+            <div class="arch-arabic" lang="ar">☽   بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ   ☽</div>
+            <div class="arch-grace">By the grace of Almighty<br><strong>Haji Mohd Yamin (Shahjhapur Wale)</strong></div>
+            <div class="arch-honor">We request the honor of your gracious presence<br>at the wedding celebration of their<br><em>Grand Daughter</em></div>
+          </div>
+
+          <div class="stars-row" aria-hidden="true"><span class="star">✦</span><span class="star">✦</span><span class="star">✦</span></div>
+
+          <div class="couple-block">
+            <div class="person-name">Iqra Malik</div>
+            <div class="person-detail">(D/o. Mrs. & Mr. Ayub Malik)</div>
+            <address class="person-address">D-54, Gali No. 5, Chaman Park, Delhi-110094</address>
+          </div>
+
+          <div class="weds-row">
+            <div class="initial-badge">I</div>
+            <div class="weds-heart" aria-hidden="false"><span class="heart-icon" aria-hidden="true">♥</span><span class="weds-text">Weds</span></div>
+            <div class="initial-badge">A</div>
+          </div>
+
+          <div class="couple-block" style="padding-top:0.3rem;">
+            <div class="person-name">Aamir Malik</div>
+            <div class="person-detail">(S/o. Mrs. & Mr. Mohd Ahsan Malik)</div>
+            <div class="person-address">Toli Mohalla, Loni (G.Z.B)</div>
+          </div>
+
+          <div class="gold-divider" aria-hidden="true"><span class="divider-ornament">❧</span></div>
+
+          <div class="event-block">
+            <div class="event-title">Dawat-e-Walima & Rukhsati</div>
+            <div class="event-date"><time datetime="2026-06-18">Thursday, 18 June 2026</time></div>
+            <div class="timeline">
+              <div class="tl-row"><span class="tl-event">Arrival of Barat</span><span class="tl-dots"></span><span class="tl-time"><time datetime="2026-06-18T18:00">6:00 PM</time></span></div>
+              <div class="tl-row"><span class="tl-event">Nikah</span><span class="tl-dots"></span><span class="tl-time"><time datetime="2026-06-18T21:00">9:00 PM</time></span></div>
+            </div>
+            <div class="venue-text">Baghecha Farm House<br><span class="venue-sub">G.T Karnal Road, Delhi</span></div>
+            <a class="map-btn" href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <nav class="nav-bar" id="nav-bar" role="navigation" aria-label="Invitation pages navigation">
+    <button class="nav-btn" id="btn-prev" type="button" onclick="navigate(-1)" aria-label="Previous page">Prev</button>
+    <div class="dots-row" role="tablist" aria-label="Page selector">
+      <button class="dot active" type="button" onclick="goTo(1)" aria-controls="page-1" aria-label="Go to page 1" aria-current="true"></button>
+      <button class="dot" type="button" onclick="goTo(2)" aria-controls="page-2" aria-label="Go to page 2"></button>
+      <button class="dot" type="button" onclick="goTo(3)" aria-controls="page-3" aria-label="Go to page 3"></button>
+    </div>
+    <button class="nav-btn" id="btn-next" type="button" onclick="navigate(1)" aria-label="Next page">Next</button>
+  </nav>
+
+</div>
+
+<script>
+  // Loader logic
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const loader = document.getElementById('loader');
+      if (!loader) return;
+      loader.classList.add('out');
+      // Remove loader after transition to keep accessibility tree clean
+      loader.addEventListener('transitionend', function onEnd(e) {
+        if (e.propertyName === 'opacity') {
+          loader.removeEventListener('transitionend', onEnd);
+          loader.parentNode && loader.parentNode.removeChild(loader);
+        }
+      });
+    }, 1500);
+  });
+
+  // Fixed Navigation Logic
+  let current = 1;
+  const total = 3;
+
+  function goTo(n) {
+    if (n === current || n < 1 || n > total) return;
+
+    const oldPage = document.getElementById('page-' + current);
+    const newPage = document.getElementById('page-' + n);
+
+    // पुराने पेज से एक्टिव क्लास हटाकर छुपाना
+    oldPage.classList.remove('active');
+
+    // नए पेज को डिस्प्ले ब्लॉक करना और थोड़ा सा टाइमआउट देना ताकि स्मूथ ट्रांजिशन दिखे
+    newPage.classList.add('active');
+
+    // टाइमलाइन एनिमेशन रीसेट करना
+    const tl = newPage.querySelectorAll('.tl-row');
+    tl.forEach(row => {
+      row.style.animation = 'none';
+      // force reflow to restart animation
+      void row.offsetHeight;
+      row.style.animation = '';
+    });
+
+    // update aria-current for dots
+    document.querySelectorAll('.dot').forEach((dot, i) => {
+      const isActive = i + 1 === n;
+      dot.classList.toggle('active', isActive);
+      if (isActive) {
+        dot.setAttribute('aria-current', 'true');
+      } else {
+        dot.removeAttribute('aria-current');
+      }
+    });
+
+    current = n;
+    updateNav();
+  }
+
+  function navigate(dir) {
+    goTo(current + dir);
+  }
+
+  function updateNav() {
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    btnPrev.disabled = current === 1;
+    btnNext.disabled = current === total;
+
+    // ensure dot visuals match current
+    document.querySelectorAll('.dot').forEach((dot, i) => {
+      dot.classList.toggle('active', i + 1 === current);
+      if (i + 1 === current) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+  }
+
+  // Swipe support for mobile
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(dx) > 60) {
+      navigate(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+
+  // Keyboard navigation (left/right) and initialize nav state on DOM ready
+  document.addEventListener('DOMContentLoaded', () => {
+    updateNav();
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') navigate(1);
+      else if (e.key === 'ArrowLeft') navigate(-1);
+    });
+
+    // ensure initial timeline animations on page load are triggered
+    const initialRows = document.querySelectorAll('#page-1 .tl-row');
+    initialRows.forEach(row => {
+      row.style.animation = '';
+    });
+  });
+</script>
+</body>
+</html>
